@@ -91,7 +91,7 @@ const STOPS = [
     kicker: 'CONTACT', title: 'Get in touch',
     blocks: [
       { t: 'p', text: 'Open to game development roles and Roblox commissions.' },
-      { t: 'rows', items: [['Email', ME.email, 'Send', `mailto:${ME.email}`], ['GitHub', 'FilledDown', 'Open', ME.github], ['Phone', '(720) 761-4726', 'Call', 'tel:+17207614726'], ['Discord', 'fourqua', 'Copy', 'copy:fourqua'], ['Resume', 'One page PDF', 'Open', 'Rayan_Soufiani_Resume.pdf']] },
+      { t: 'rows', items: [['Email', ME.email, 'Send', `mailto:${ME.email}`], ['GitHub', 'FilledDown', 'Open', ME.github], ['Discord', 'fourqua', 'Copy', 'copy:fourqua']] },
     ],
   },
 ];
