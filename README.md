@@ -19,7 +19,7 @@ No Python? `npx serve .` works too.
 ## Controls
 
 - Click the ground to walk there, or use WASD / arrow keys
-- Click a sign to read it, Esc to step back
+- Click a sign to read it. While it is open only that sign takes clicks; click off it or press Esc to step back
 - The arrows at the bottom jump between projects
 - On a phone, tap to walk and swipe sideways on a sign to flip to the next one
 
