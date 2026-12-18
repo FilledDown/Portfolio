@@ -161,6 +161,12 @@ const STOPS = [
     links: [['Open', 'https://filleddown.github.io/phashion/'], ['Source', 'https://github.com/FilledDown/phashion']],
   },
   {
+    id: 'swatch', kind: 'shot', name: 'swatch', sub: 'Image palette tool', x: 5, z: -1,
+    images: ['media/swatch.webp', 'media/swatch-chips.webp'],
+    title: 'swatch', meta: 'JAVASCRIPT · WEB WORKERS · COLOR SCIENCE', line: 'Drop in any image, get its palette with names, contrast checks and tint ramps.',
+    links: [['Open', 'https://filleddown.github.io/swatch/'], ['Source', 'https://github.com/FilledDown/swatch']],
+  },
+  {
     id: 'breathprint', kind: 'text', name: 'BreathPrint', sub: '$1,000 hackathon award', x: 28, z: 9, accent: '#E8B33A',
     kicker: 'VERITAS AI HACKATHON · EXCELLENCE AWARD', title: 'BreathPrint',
     blocks: [
@@ -194,7 +200,7 @@ const STUDIOS = [
   { name: 'KZO!', role: 'Scripter', stats: ['8k+ members'], former: true, color: '#2BA38F' },
 ];
 const SKILLS = ['C++', 'Lua / Luau', 'C#', 'JavaScript', 'Roblox Studio', 'Unity', 'Unreal Engine 5', 'Python', 'Blender', 'OpenGL', 'Git', 'Figma'];
-const ORDER = ['home', 'about', 'bodysearch', 'rewinders', 'tessel', 'silt', 'phashion', 'breathprint', 'driveready', 'toolkit', 'studios', 'skills', 'contact'];
+const ORDER = ['home', 'about', 'bodysearch', 'rewinders', 'tessel', 'silt', 'phashion', 'swatch', 'breathprint', 'driveready', 'toolkit', 'studios', 'skills', 'contact'];
 const byId = Object.fromEntries(STOPS.map((s) => [s.id, s]));
 
 /* plain-HTML copy of the island */
@@ -696,6 +702,23 @@ function build(IMG) {
     g.userData.tick = (time) => { h.rotation.y = Math.sin(time * 0.8) * 0.7; h.rotation.z = Math.sin(time * 1.1) * 0.05; };
     return g;
   }
+  function chipFan() {
+    const g = new THREE.Group(), fan = new THREE.Group(); g.add(fan);
+    const chips = [0xA3C6E5, 0x3E713B, 0x629F4E, 0xE8B33A, 0xC8553D, 0x5C8FBE].map((c) => {
+      const pivot = new THREE.Group();
+      const chip = mesh(rbox(0.5, 2.0, 0.05, 0.03), c);
+      chip.position.y = 1.0;
+      pivot.add(chip);
+      fan.add(pivot);
+      return pivot;
+    });
+    g.userData.tick = (time) => {
+      const open = 0.5 + 0.5 * Math.sin(time * 0.9);
+      chips.forEach((p, i) => { p.rotation.z = (i - 2.5) * 0.2 * open; p.position.z = i * 0.06; });
+      fan.rotation.y = Math.sin(time * 0.5) * 0.6;
+    };
+    return g;
+  }
   function addModel(obj, x, y, z, stop) {
     obj.position.set(x, y, z); scene.add(obj); spinners.push(obj);
     obj.traverse((o) => { if (o.isMesh) { o.userData.stop = stop; pickables.push(o); } });
@@ -715,6 +738,7 @@ function build(IMG) {
   addModel(trophy(), byId.breathprint.x + 6.4, 1.2, byId.breathprint.z + 0.6, byId.breathprint);
   addModel(cone(), byId.driveready.x + 6.6, 0, byId.driveready.z + 0.6, byId.driveready);
   addModel(siltLayers(), byId.silt.x - 6.6, 1.2, byId.silt.z + 0.6, byId.silt);
+  addModel(chipFan(), byId.swatch.x + 6.6, 1.0, byId.swatch.z + 0.6, byId.swatch);
   addModel(hanger(), byId.phashion.x + 6.6, 1.6, byId.phashion.z + 0.6, byId.phashion);
   addModel(grassBlock(), byId.tessel.x - 6.4, 2.6, byId.tessel.z + 0.6, byId.tessel);
 
