@@ -2,7 +2,7 @@
 
 My portfolio as a small voxel island you can walk around. Every project is a sign or a 3D model on the island. Built with Three.js in one HTML file.
 
-Live: https://filleddown.github.io/portfolio/
+Live: https://rayan-soufiani.vercel.app/
 
 ## Run it
 
