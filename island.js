@@ -713,13 +713,15 @@ function build(IMG) {
     const head = put(hips, rbox(0.6, 0.6, 0.58, 0.12), SKIN, 0, 1.24, 0);
     put(head, new THREE.BoxGeometry(0.07, 0.1, 0.06), SKIN, 0, -0.07, 0.3);
     for (const sd of [-1, 1]) put(head, new THREE.BoxGeometry(0.06, 0.06, 0.02), 0x2A1E18, sd * 0.12, 0, 0.29, false);
-    put(head, rbox(0.66, 0.2, 0.64, 0.08), HAIR, 0, 0.3, -0.01);
-    put(head, rbox(0.66, 0.56, 0.14, 0.05), HAIR, 0, 0.04, -0.27);
-    for (const sd of [-1, 1]) put(head, rbox(0.09, 0.48, 0.58, 0.04), HAIR, sd * 0.31, 0.08, -0.01);
-    // middle part, front pieces fall to about the nose with a bit of wave
-    for (const [x, w, len, tilt] of [[-0.27, 0.1, 0.42, 0.1], [-0.1, 0.17, 0.28, -0.14], [0.1, 0.17, 0.26, 0.12], [0.27, 0.1, 0.44, -0.08]]) {
-      const st = put(head, rbox(w, len, 0.06, 0.025), HAIR, x, 0.32 - len / 2, 0.3); st.rotation.z = tilt;
+    // straight and fluffy: puffs up on top, fringe sits down over the brows
+    put(head, rbox(0.74, 0.28, 0.72, 0.13), HAIR, 0, 0.31, -0.01);
+    put(head, rbox(0.7, 0.52, 0.2, 0.09), HAIR, 0, 0.06, -0.26);
+    for (const sd of [-1, 1]) put(head, rbox(0.13, 0.44, 0.64, 0.06), HAIR, sd * 0.32, 0.1, -0.01);
+    put(head, rbox(0.7, 0.2, 0.14, 0.07), HAIR, 0, 0.22, 0.26);
+    for (const [x, w, len, tilt] of [[-0.19, 0.3, 0.13, 0.06], [0.04, 0.28, 0.11, -0.04], [0.23, 0.26, 0.15, -0.08]]) {
+      const st = put(head, rbox(w, len, 0.1, 0.045), HAIR, x, 0.14 - len / 2 + 0.04, 0.28); st.rotation.z = tilt;
     }
+    for (const sd of [-1, 1]) put(head, rbox(0.14, 0.32, 0.12, 0.05), HAIR, sd * 0.3, 0.02, 0.24);
     const lens = new THREE.MeshStandardMaterial({ color: 0xA9CFFF, transparent: true, opacity: 0.32, roughness: 0.1 });
     for (const sd of [-1, 1]) {
       const x = sd * 0.125;
