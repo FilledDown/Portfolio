@@ -46,6 +46,31 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hint { position: fixed; left: 50%; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 70px); transform: translateX(-50%); z-index: 5; padding: 10px 16px; border-radius: 999px; background: var(--glass); color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; transition: opacity .6s; pointer-events: none; backdrop-filter: blur(12px); }
 .hint.gone { opacity: 0; }
 
+.fit { position: fixed; right: 14px; top: 50%; z-index: 6; width: 320px; padding: 18px; border-radius: 22px; background: var(--glass); color: #fff; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 10px 40px rgba(20, 30, 50, .25); opacity: 0; transform: translate(16px, -50%); pointer-events: none; transition: opacity .35s var(--ease), transform .45s var(--ease); }
+.fit.open { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
+.fit-head { display: flex; justify-content: space-between; align-items: center; }
+.fit-head b { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.fit-head button { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; transition: background .2s; }
+.fit-head button:hover { background: rgba(255, 255, 255, .12); }
+.fit-head svg { width: 13px; height: 13px; }
+.fit p { margin: 2px 0 14px; font: 500 11px var(--mono); letter-spacing: .05em; color: rgba(255, 255, 255, .6); text-transform: uppercase; }
+.fit ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.fit li button { width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px; border-radius: 14px; transition: background .2s, color .2s; }
+.fit li button:hover { background: rgba(255, 255, 255, .08); }
+.fit li button[aria-pressed="true"] { background: #fff; color: var(--ink); }
+.fit li i { flex: none; width: 26px; height: 26px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+.fit li button[aria-pressed="true"] i { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
+.fit li b { display: block; font-size: 14px; font-weight: 700; }
+.fit li small { display: block; font-size: 12px; opacity: .7; margin-top: 1px; line-height: 1.35; }
+.fit-layer { margin-top: 12px; width: 100%; padding: 12px; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 700; font-size: 14px; transition: transform .15s var(--ease), background .2s; }
+.fit-layer:hover { background: #EDEAE3; }
+.fit-layer:active { transform: scale(.97); }
+@media (max-width: 720px) {
+  .fit { left: 10px; right: 10px; top: auto; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 66px); width: auto; padding: 14px; transform: translateY(16px); }
+  .fit.open { transform: none; }
+  .fit ul { grid-template-columns: 1fr 1fr; }
+  .fit li small { display: none; }
+}
 .loader { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: #A9CDEC; transition: opacity .9s var(--ease); }
 .loader.done { opacity: 0; pointer-events: none; }
 .blocks { display: flex; gap: 6px; }
@@ -56,7 +81,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* the same content as plain HTML, for screen readers, search engines and devices without WebGL */
 .doc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .no-gl, .no-gl body { overflow: auto; height: auto; background: #F7F2E8; }
-.no-gl #world, .no-gl .bar, .no-gl .tour, .no-gl .hint, .no-gl .loader { display: none; }
+.no-gl #world, .no-gl .fit, .no-gl .bar, .no-gl .tour, .no-gl .hint, .no-gl .loader { display: none; }
 .no-gl .doc { position: static; width: auto; height: auto; clip: auto; white-space: normal; max-width: 760px; margin: 0 auto; padding: 48px 24px; color: var(--ink); line-height: 1.6; }
 .no-gl .doc h1 { font-size: 44px; line-height: 1; margin: 0 0 12px; }
 .no-gl .doc img { width: 100%; border-radius: 10px; margin: 12px 0; }
@@ -91,6 +116,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   <button id="next" aria-label="Next stop"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 </div>
 <div class="hint" id="hint">Click anywhere to walk. Click a sign to read it.</div>
+<aside class="fit" id="fit" aria-label="Fit check" inert>
+  <div class="fit-head"><b>Fit check</b><button id="fit-close" aria-label="Close fit check"><svg viewBox="0 0 16 16"><path d="m3 3 10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+  <p>Drag to spin me. Pick a piece.</p>
+  <ul id="fit-list"></ul>
+  <button class="fit-layer" id="fit-layer">Take the sweater off</button>
+</aside>
 <div class="loader" id="loader"><div class="blocks"><i></i><i></i><i></i></div></div>
 
 <main class="doc" id="doc"></main>

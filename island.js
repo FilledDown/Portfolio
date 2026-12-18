@@ -91,9 +91,16 @@ const STOPS = [
     kicker: 'CONTACT', title: 'Get in touch',
     blocks: [
       { t: 'p', text: 'Open to game development roles and Roblox commissions.' },
-      { t: 'rows', items: [['Email', ME.email, 'Send', `mailto:${ME.email}`], ['GitHub', 'FilledDown', 'Open', ME.github], ['Phone', '(720) 761-4726', 'Call', 'tel:+17207614726'], ['Resume', 'One page PDF', 'Open', 'Rayan_Soufiani_Resume.pdf']] },
+      { t: 'rows', items: [['Email', ME.email, 'Send', `mailto:${ME.email}`], ['GitHub', 'FilledDown', 'Open', ME.github], ['Phone', '(720) 761-4726', 'Call', 'tel:+17207614726'], ['Discord', 'fourqua', 'Copy', 'copy:fourqua'], ['Resume', 'One page PDF', 'Open', 'Rayan_Soufiani_Resume.pdf']] },
     ],
   },
+];
+const FIT = [
+  { id: 'glasses', name: 'Glasses', note: 'Light frames, blue light lenses', yaw: 0.35, mats: ['frames'], color: '#DCE1E6' },
+  { id: 'sweater', name: 'Gray sweater', note: 'Uniqlo crewneck', yaw: 0, mats: ['sweater'], color: '#9A9B9F' },
+  { id: 'shirt', name: 'White button-up', note: 'Collar and cuffs folded out over the sweater', yaw: -0.5, mats: ['shirt'], color: '#F5F4F0' },
+  { id: 'denim', name: 'Black selvedge denim', note: 'Japanese, baggy, cuffed once to show the line', yaw: 1.35, mats: ['denim', 'cuff'], color: '#1B1D24' },
+  { id: 'shoes', name: 'Off-white low tops', note: 'Plain, so the denim stays the loud part', yaw: 0.6, mats: ['shoes'], color: '#ECE8DF' },
 ];
 const STUDIOS = [
   { name: 'Charlie Studios', role: 'Fullstack scripter', stats: ['104k+ members', '7.1M visits'], former: true, color: '#E2683C' },
@@ -119,7 +126,7 @@ const byId = Object.fromEntries(STOPS.map((s) => [s.id, s]));
       if (b.t === 'chips') h += `<p>${b.items.map(esc).join(', ')}</p>`;
       if (b.t === 'stats') h += `<p>${b.items.map(([a, c]) => `${esc(a)} ${esc(c)}`).join(' · ')}</p>`;
       if (b.t === 'tiles') h += `<p>${b.items.map(([, n, u]) => link([n, u])).join(' · ')}</p>`;
-      if (b.t === 'rows') h += `<p>${b.items.map(([n, d, , u]) => `${esc(n)}: ${link([d, u])}`).join('<br>')}</p>`;
+      if (b.t === 'rows') h += `<p>${b.items.map(([n, d, , u]) => u.startsWith('copy:') ? `${esc(n)}: ${esc(d)}` : `${esc(n)}: ${link([d, u])}`).join('<br>')}</p>`;
     }
     if (s.id === 'studios') h += `<p>${STUDIOS.map((t) => `${esc(t.name)}, ${esc(t.role)}`).join(' · ')}</p>`;
     if (s.id === 'skills') h += `<p>${SKILLS.map(esc).join(', ')}</p>`;
@@ -672,23 +679,71 @@ function build(IMG) {
     scene.add(g); clouds.push(g);
   }
 
-  /* --- the player --- */
+  /* --- the player: me, in the fit I actually wear --- */
+  const SKIN = 0xD9A07A, HAIR = 0x1E1714;
+  const cloth = (c, o) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
+  const wear = { sweater: cloth(0x9A9B9F, { roughness: 1 }), shirt: cloth(0xF5F4F0), denim: cloth(0x1B1D24, { roughness: 0.95 }), cuff: cloth(0x3B4050, { roughness: 0.95 }), shoes: cloth(0xECE8DF), frames: cloth(0xDCE1E6, { roughness: 0.4 }) };
   const fig = (() => {
     const root = new THREE.Group(), body = new THREE.Group(), hips = new THREE.Group();
     root.add(body); body.add(hips); hips.position.y = 0.95;
-    const lg = rbox(0.3, 0.92, 0.32, 0.08); lg.translate(0, -0.46, 0);
-    const leg = (x) => { const l = mesh(lg, 0x30343D); l.position.x = x; const s = mesh(rbox(0.36, 0.18, 0.52, 0.06), 0xF4F1EA); s.position.set(0, -0.86, 0.06); l.add(s); hips.add(l); return l; };
-    const legL = leg(-0.19), legR = leg(0.19);
-    const torso = mesh(rbox(0.86, 0.86, 0.52, 0.12), 0xF4F1EA); torso.position.y = 0.45; hips.add(torso);
-    const belt = mesh(rbox(0.9, 0.12, 0.56, 0.04), 0xFF6B3D); belt.position.y = 0.06; hips.add(belt);
-    const head = mesh(rbox(0.64, 0.62, 0.62, 0.14), 0xF4F1EA); head.position.y = 1.22; hips.add(head);
-    const visor = mesh(rbox(0.66, 0.2, 0.12, 0.04), 0x15171C); visor.position.set(0, 0.04, 0.27); head.add(visor);
-    const eye = mesh(new THREE.BoxGeometry(0.16, 0.05, 0.04), mat(0x4DA3FF, { emissive: 0x4DA3FF, emissiveIntensity: 0.8 })); eye.position.set(0.13, 0.04, 0.34); head.add(eye);
-    const ag = rbox(0.22, 0.62, 0.22, 0.06); ag.translate(0, -0.31, 0);
-    const arm = (x) => { const a = new THREE.Group(); a.position.set(x, 0.8, 0); hips.add(a); a.add(mesh(ag, 0x30343D)); const h = mesh(rbox(0.36, 0.36, 0.36, 0.1), 0xFF6B3D); h.position.y = -0.72; a.add(h); return a; };
-    const armL = arm(-0.57), armR = arm(0.57);
+    const put = (parent, geo, m, x, y, z, shadow) => { const o = mesh(geo, m, shadow); o.position.set(x, y, z); parent.add(o); return o; };
+    const lg = rbox(0.36, 0.86, 0.38, 0.08); lg.translate(0, -0.43, 0);
+    const leg = (side) => {
+      const l = mesh(lg, wear.denim); l.position.x = side * 0.19; hips.add(l);
+      put(l, rbox(0.4, 0.13, 0.42, 0.04), wear.cuff, 0, -0.74, 0);
+      // selvedge line on the outside of the cuff, white with the red stripe
+      put(l, new THREE.BoxGeometry(0.012, 0.13, 0.1), 0xF2EFE6, side * 0.203, -0.74, 0, false);
+      put(l, new THREE.BoxGeometry(0.014, 0.13, 0.022), 0xC8332B, side * 0.204, -0.74, 0, false);
+      put(l, rbox(0.36, 0.16, 0.54, 0.06), wear.shoes, 0, -0.86, 0.07);
+      put(l, rbox(0.38, 0.05, 0.56, 0.02), 0xB9B4AA, 0, -0.93, 0.07);
+      return l;
+    };
+    const legL = leg(-1), legR = leg(1);
+
+    const torso = put(hips, rbox(0.88, 0.76, 0.54, 0.12), wear.sweater, 0, 0.5, 0);
+    const rib = put(hips, rbox(0.9, 0.08, 0.56, 0.03), wear.sweater, 0, 0.14, 0);
+    put(hips, rbox(0.84, 0.12, 0.5, 0.03), wear.shirt, 0, 0.06, 0); // shirt tail hanging under the sweater
+    const placket = new THREE.Group(); placket.visible = false; hips.add(placket);
+    put(placket, new THREE.BoxGeometry(0.07, 0.7, 0.01), 0xE4E2DC, 0, 0.5, 0.272, false);
+    for (const y of [0.72, 0.52, 0.32]) put(placket, new THREE.BoxGeometry(0.035, 0.035, 0.012), 0xCFCBC2, 0, y, 0.279, false);
+    put(hips, rbox(0.42, 0.07, 0.34, 0.02), wear.shirt, 0, 0.9, -0.02);
+    for (const sd of [-1, 1]) { const c = put(hips, new THREE.BoxGeometry(0.2, 0.1, 0.035), wear.shirt, sd * 0.1, 0.84, 0.27); c.rotation.z = sd * 0.45; } // collar folded out over the crewneck
+    put(hips, rbox(0.24, 0.12, 0.24, 0.04), SKIN, 0, 0.94, 0);
+
+    const head = put(hips, rbox(0.6, 0.6, 0.58, 0.12), SKIN, 0, 1.24, 0);
+    put(head, new THREE.BoxGeometry(0.07, 0.1, 0.06), SKIN, 0, -0.07, 0.3);
+    for (const sd of [-1, 1]) put(head, new THREE.BoxGeometry(0.06, 0.06, 0.02), 0x2A1E18, sd * 0.12, 0, 0.29, false);
+    put(head, rbox(0.66, 0.2, 0.64, 0.08), HAIR, 0, 0.3, -0.01);
+    put(head, rbox(0.66, 0.56, 0.14, 0.05), HAIR, 0, 0.04, -0.27);
+    for (const sd of [-1, 1]) put(head, rbox(0.09, 0.48, 0.58, 0.04), HAIR, sd * 0.31, 0.08, -0.01);
+    // middle part, front pieces fall to about the nose with a bit of wave
+    for (const [x, w, len, tilt] of [[-0.27, 0.1, 0.42, 0.1], [-0.1, 0.17, 0.28, -0.14], [0.1, 0.17, 0.26, 0.12], [0.27, 0.1, 0.44, -0.08]]) {
+      const st = put(head, rbox(w, len, 0.06, 0.025), HAIR, x, 0.32 - len / 2, 0.3); st.rotation.z = tilt;
+    }
+    const lens = new THREE.MeshStandardMaterial({ color: 0xA9CFFF, transparent: true, opacity: 0.32, roughness: 0.1 });
+    for (const sd of [-1, 1]) {
+      const x = sd * 0.125;
+      put(head, new THREE.BoxGeometry(0.17, 0.12, 0.01), lens, x, 0, 0.335, false);
+      put(head, new THREE.BoxGeometry(0.19, 0.022, 0.025), wear.frames, x, 0.07, 0.335, false);
+      put(head, new THREE.BoxGeometry(0.19, 0.018, 0.025), wear.frames, x, -0.07, 0.335, false);
+      put(head, new THREE.BoxGeometry(0.02, 0.14, 0.025), wear.frames, sd * 0.22, 0, 0.335, false);
+      put(head, new THREE.BoxGeometry(0.02, 0.14, 0.025), wear.frames, sd * 0.03, 0, 0.335, false);
+      put(head, new THREE.BoxGeometry(0.02, 0.02, 0.32), wear.frames, sd * 0.28, 0.06, 0.17, false);
+    }
+    put(head, new THREE.BoxGeometry(0.06, 0.018, 0.02), wear.frames, 0, 0.03, 0.335, false);
+
+    const ag = rbox(0.24, 0.56, 0.24, 0.06); ag.translate(0, -0.28, 0);
+    const sleeves = [];
+    const arm = (x) => {
+      const a = new THREE.Group(); a.position.set(x, 0.82, 0); hips.add(a);
+      sleeves.push(put(a, ag, wear.sweater, 0, 0, 0));
+      put(a, rbox(0.27, 0.1, 0.27, 0.03), wear.shirt, 0, -0.56, 0); // shirt cuff folded back over the sleeve
+      put(a, rbox(0.2, 0.2, 0.2, 0.06), SKIN, 0, -0.71, 0);
+      return a;
+    };
+    const armL = arm(-0.58), armR = arm(0.58);
     scene.add(root);
-    return { root, body, hips, legL, legR, armL, armR };
+    return { root, body, hips, legL, legR, armL, armR, torso, rib, sleeves, placket };
   })();
   const me = { p: new V3(SPAWN.x, 0, SPAWN.z), v: new V3(), yaw: 0, target: null, stop: null, walk: 0, faceStop: false };
 
@@ -718,7 +773,8 @@ function build(IMG) {
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
-    if (k === 'escape') { unfocus(); return; }
+    if (k === 'escape') { closeFit(); unfocus(); return; }
+    if (k === 'f' && !focus) { if (fitOpen) closeFit(); else openFit(); return; }
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
       if (k.startsWith('arrow') && document.activeElement?.closest?.('.tour, .bar')) return;
       keys.add(k); e.preventDefault();
@@ -727,12 +783,12 @@ function build(IMG) {
   addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
   addEventListener('blur', () => keys.clear());
 
-  let clock = 0;
+  let clock = 0, fitT = 0;
   function stepPlayer(dt) {
     const has = (...k) => k.some((x) => keys.has(x));
     const ix = (has('d', 'arrowright') ? 1 : 0) - (has('a', 'arrowleft') ? 1 : 0), iz = (has('s', 'arrowdown') ? 1 : 0) - (has('w', 'arrowup') ? 1 : 0);
     let want = new V3();
-    if (ix || iz) { if (focus) unfocus(); me.target = null; if (overview || !hinted) dismissHint(); want.set(ix, 0, iz).normalize().multiplyScalar(7.5); }
+    if (ix || iz) { if (focus) unfocus(); closeFit(); me.target = null; if (overview || !hinted) dismissHint(); want.set(ix, 0, iz).normalize().multiplyScalar(7.5); }
     else if (me.target) {
       const d = me.target.clone().sub(me.p); d.y = 0;
       const dist = d.length();
@@ -746,7 +802,8 @@ function build(IMG) {
     if (!walkable(me.p.x, me.p.z)) me.p.copy(prev);
     const sp = Math.hypot(me.v.x, me.v.z);
     let targetYaw = me.yaw;
-    if (sp > 0.4) targetYaw = Math.atan2(me.v.x, me.v.z);
+    if (fitOpen) targetYaw = spin;
+    else if (sp > 0.4) targetYaw = Math.atan2(me.v.x, me.v.z);
     else if (me.faceStop) targetYaw = Math.PI;
     let dy = targetYaw - me.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); me.yaw += dy * damp(10, dt);
     me.walk += sp * dt * 1.6;
@@ -754,6 +811,8 @@ function build(IMG) {
     fig.legL.rotation.x = s; fig.legR.rotation.x = -s; fig.armL.rotation.x = -s * 0.8; fig.armR.rotation.x = s * 0.8;
     fig.hips.position.y = 0.95 + Math.abs(Math.cos(me.walk)) * 0.06 * amt + (1 - amt) * Math.sin(clock * 2) * 0.015;
     fig.body.rotation.x = amt * 0.12;
+    fitT += ((fitOpen ? 1 : 0) - fitT) * damp(6, dt);
+    fig.armL.rotation.z = -0.14 * fitT; fig.armR.rotation.z = 0.14 * fitT;
     fig.root.position.copy(me.p); fig.root.rotation.y = me.yaw;
   }
 
@@ -766,6 +825,10 @@ function build(IMG) {
     if (overview) {
       const k = camera.aspect < 1 ? Math.min(2.2, 0.95 / camera.aspect) : 1;
       return { pos: new V3(0, 44 * k, 48 * k), look: new V3(0, -2, 1) };
+    }
+    if (fitOpen) {
+      const tall = camera.aspect < 0.8, side = tall ? 0 : 1.2;
+      return { pos: me.p.clone().add(new V3(side, 2.1, tall ? 9.8 : 6.2)), look: me.p.clone().add(new V3(side, tall ? 0.05 : 1.25, 0)) };
     }
     if (focus) {
       const f = focus.frame, tan = Math.tan((camera.fov * Math.PI) / 360);
@@ -790,6 +853,7 @@ function build(IMG) {
   }
   function focusStop(s) {
     if (!s) return;
+    closeFit();
     focus = s; lastIdx = ORDER.indexOf(s.id);
     const st = standOf(s); walkTo(st.x, st.z, s);
     showWhere(); dismissHint();
@@ -800,6 +864,42 @@ function build(IMG) {
   document.getElementById('prev').addEventListener('click', () => step(-1));
   document.getElementById('next').addEventListener('click', () => step(1));
   document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => focusStop(byId[b.dataset.go])));
+
+  /* --- fit check: click me (or press F) to see what I'm wearing --- */
+  const fitEl = document.getElementById('fit'), fitList = document.getElementById('fit-list'), fitLayer = document.getElementById('fit-layer');
+  let fitOpen = false, fitPick = null, spin = 0, sweaterOn = true;
+  fitList.innerHTML = FIT.map((p) => `<li><button data-piece="${p.id}" aria-pressed="false"><i style="background:${p.color}"></i><span><b>${p.name}</b><small>${p.note}</small></span></button></li>`).join('');
+  function setSweater(on) {
+    sweaterOn = on;
+    const m = on ? wear.sweater : wear.shirt;
+    fig.torso.material = m; for (const sl of fig.sleeves) sl.material = m;
+    fig.rib.visible = on; fig.placket.visible = !on;
+    fitLayer.textContent = on ? 'Take the sweater off' : 'Put the sweater back on';
+  }
+  function pickPiece(id) {
+    fitPick = id;
+    fitList.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.piece === id)));
+    for (const k in wear) { wear[k].emissive.setHex(0x000000); wear[k].emissiveIntensity = 1; }
+    const p = FIT.find((f) => f.id === id);
+    if (p) { spin = p.yaw; if (id === 'sweater' && !sweaterOn) setSweater(true); }
+  }
+  function openFit() {
+    if (fitOpen) return;
+    unfocus(); dismissHint();
+    fitOpen = true; me.target = null; spin = 0; pickPiece(null);
+    fitEl.classList.add('open'); fitEl.inert = false;
+    ui.name.textContent = 'Fit check'; ui.sub.textContent = 'WHAT I ACTUALLY WEAR';
+    for (const l of labels) l.visible = false;
+  }
+  function closeFit() {
+    if (!fitOpen) return;
+    fitOpen = false; pickPiece(null); setSweater(true);
+    fitEl.classList.remove('open'); fitEl.inert = true;
+    showWhere();
+  }
+  fitList.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pickPiece(fitPick === b.dataset.piece ? null : b.dataset.piece); });
+  fitLayer.addEventListener('click', () => setSweater(!sweaterOn));
+  document.getElementById('fit-close').addEventListener('click', closeFit);
 
   /* --- pointer: tap to walk, tap a sign to read it, tap a button on a sign to open it --- */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), ground = new THREE.Plane(new V3(0, 1, 0), 0);
@@ -817,11 +917,21 @@ function build(IMG) {
     return L.find((l) => x >= l.x && x <= l.x + l.w && y >= l.y && y <= l.y + l.h) || null;
   }
   let down = null;
-  canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, lx: e.clientX, t: performance.now() }; });
+  canvas.addEventListener('pointermove', (e) => { // drag to spin me during the fit check
+    if (!fitOpen || !down) return;
+    spin += (e.clientX - down.lx) * 0.012; down.lx = e.clientX;
+  });
   canvas.addEventListener('pointerup', (e) => {
     if (!down) return;
     const dx = e.clientX - down.x, dy = e.clientY - down.y, quick = performance.now() - down.t < 600;
     down = null;
+    if (fitOpen) {
+      if (Math.hypot(dx, dy) > 10) return;
+      hitAt(e);
+      if (!ray.intersectObject(fig.root, true).length) closeFit();
+      return;
+    }
     if (focus && quick && Math.abs(dx) > 60 && Math.abs(dy) < 50) { step(dx < 0 ? 1 : -1); return; } // swipe between stops
     if (Math.hypot(dx, dy) > 10) return;
     const hit = hitAt(e);
@@ -829,13 +939,16 @@ function build(IMG) {
       // while a board is open it's the only thing that takes clicks, anything else just backs out
       const l = hit && linkAt(hit);
       if (l) {
-        if (/^(mailto|tel):/.test(l.url)) location.href = l.url;
+        if (l.url.startsWith('copy:')) navigator.clipboard?.writeText(l.url.slice(5)).then(() => { ui.sub.textContent = 'DISCORD COPIED'; });
+        else if (/^(mailto|tel):/.test(l.url)) location.href = l.url;
         else window.open(l.url, '_blank', 'noopener');
       } else if (!hit) {
         unfocus();
       }
       return;
     }
+    const onMe = ray.intersectObject(fig.root, true)[0];
+    if (onMe && (!hit || onMe.distance < hit.distance)) { openFit(); return; }
     if (hit?.object.userData.stop) { focusStop(hit.object.userData.stop); return; }
     const p = new V3();
     if (ray.ray.intersectPlane(ground, p)) { unfocus(); walkTo(p.x, p.z); dismissHint(); }
@@ -850,7 +963,9 @@ function build(IMG) {
       hoverQueued = false;
       const hit = hitAt(lastMove);
       hovered = hit?.object.userData.stop || null;
-      canvas.style.cursor = hovered && (!focus || linkAt(hit)) ? 'pointer' : 'default';
+      if (fitOpen) { canvas.style.cursor = 'grab'; return; }
+      const onMe = !focus && ray.intersectObject(fig.root, true).length > 0;
+      canvas.style.cursor = onMe || (hovered && (!focus || linkAt(hit))) ? 'pointer' : 'default';
     });
   });
 
@@ -918,6 +1033,10 @@ function build(IMG) {
       }
     }
     for (const l of labels) { tmpScale.copy(l.userData.base).multiplyScalar(l.userData.stop === hovered ? 1.12 : 1); l.scale.lerp(tmpScale, damp(12, dt)); l.position.y = l.userData.y + Math.sin(clock * 1.5 + l.position.x) * 0.12; }
+    if (fitPick) {
+      const glow = reduced ? 0.14 : 0.12 + Math.sin(clock * 4) * 0.07;
+      for (const k of FIT.find((f) => f.id === fitPick).mats) { wear[k].emissive.setHex(0x4D7CFF); wear[k].emissiveIntensity = glow; }
+    }
     rippleT += dt; ripple.material.opacity = Math.max(0, 0.9 - rippleT * 1.4); ripple.scale.setScalar(1 + rippleT * 1.5);
     if (++frameNo % 2 === 0) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
@@ -937,5 +1056,5 @@ function build(IMG) {
   setTimeout(() => document.getElementById('loader').classList.add('done'), 150);
   const fromHash = byId[location.hash.slice(1)];
   if (fromHash) setTimeout(() => focusStop(fromHash), 900);
-  window.__island = { me, STOPS, focusStop, keys, snap: () => { const g = camGoal(); camPos.copy(g.pos); camLook.copy(g.look); } };
+  window.__island = { me, STOPS, focusStop, openFit, closeFit, keys, snap: () => { const g = camGoal(); camPos.copy(g.pos); camLook.copy(g.look); } };
 }
