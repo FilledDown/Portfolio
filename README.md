@@ -1,6 +1,6 @@
 # Rayan Soufiani, portfolio
 
-My portfolio as a small voxel island you can walk around. Every project is a sign or a 3D model on the island. Built with Three.js in one HTML file.
+My portfolio as a small voxel island you can walk around. Every project is a sign or a 3D model on the island. Built with Three.js, no build step.
 
 Live: https://rayan-soufiani.vercel.app/
 
