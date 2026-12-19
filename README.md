@@ -4,8 +4,7 @@ My portfolio as a small voxel island you can walk around. Every project is a sig
 
 Live: https://rayan-soufiani.vercel.app/
 
-## Run it
-
+### run it
 It has to be served over http, because browsers block the 3D modules on `file://`. From this folder:
 
 ```
@@ -16,8 +15,7 @@ then open http://localhost:8000.
 
 No Python? `npx serve .` works too.
 
-## Controls
-
+### controls
 - Click the ground to walk there, or use WASD / arrow keys
 - Click a sign to read it. While it is open only that sign takes clicks; click off it or press Esc to step back
 - The arrows at the bottom jump between projects
